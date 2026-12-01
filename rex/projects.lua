@@ -6,6 +6,16 @@ local states = {
   current   = { rank = 4, icon = "terminal", detail = "Current session" },
 }
 
+-- Maps each session ID to its latest visit number. Resets on config reload.
+local visits = {}
+local visit_count = 0
+
+local function record_visit(session_id)
+  if not session_id then return end
+  visit_count = visit_count + 1
+  visits[session_id] = visit_count
+end
+
 local function basename(path)
   return path:match("[^/]+$")
 end
@@ -78,11 +88,13 @@ local function project_items(paths, sessions, current_session_id)
   for _, path in ipairs(paths) do
     local name = basename(path)
     local state = session_state(sessions[name], current_session_id)
-    projects[#projects + 1] = { path = path, name = name, state = state }
+    local visit = state == states.open and visits[sessions[name]] or 0
+    projects[#projects + 1] = { path = path, name = name, state = state, visit = visit }
   end
 
   table.sort(projects, function(a, b)
     if a.state.rank ~= b.state.rank then return a.state.rank < b.state.rank end
+    if a.visit ~= b.visit then return a.visit > b.visit end
     return a.name < b.name
   end)
 
@@ -99,6 +111,7 @@ local function project_items(paths, sessions, current_session_id)
 end
 
 local function run_open_project(ctx)
+  record_visit(ctx.session_id)
   local sessions = sessions_by_label()
   local items = project_items(list_project_dirs(project_root()), sessions, ctx.session_id)
   local path, reason, detail = rex.ui.pick { title = "Open Project", items = items }
@@ -114,7 +127,9 @@ local function run_open_project(ctx)
     error("More than one session is named " .. name .. ". Rename one and try again.", 0)
   end
 
-  rex.client.queue("session.select", { session_id = id or create_session(name, path) })
+  id = id or create_session(name, path)
+  rex.client.queue("session.select", { session_id = id })
+  record_visit(id)
 end
 
 rex.action {
