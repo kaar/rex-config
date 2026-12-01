@@ -1,3 +1,10 @@
+-- Open Project (open_project, bound to Cmd+F in init.lua).
+--
+-- Treats each folder directly inside $DEV (or ~/Dev) as a project and each
+-- session as one project, matched by session label = folder name. Picking a
+-- project switches to its session, or creates one with a terminal in that
+-- folder.
+
 -- How a project directory relates to the open sessions, in picker order.
 local states = {
   open      = { rank = 1, icon = "terminal", detail = "Open session" },
