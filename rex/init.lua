@@ -5,11 +5,7 @@ require("files")
 require("sessions")
 require("pi")
 
-rex.bind("cmd+o", "open_project")
-rex.bind("cmd+shift+f", "open_project")
-rex.bind("ctrl+space>f", "open_project")
--- Add Cmd+F for Change Session without removing the default Cmd+K.
-rex.bind("cmd+f", "session.switch")
+rex.bind("cmd+f", "open_project")
 rex.bind("cmd+shift+k", "toggle_recent_session")
 rex.bind("cmd+e", "open_scrollback")
 rex.bind("cmd+u", "open_url")

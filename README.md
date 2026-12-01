@@ -32,8 +32,8 @@ The configuration also supports [Neovim navigation](#neovim-navigation) through 
 
 | Shortcut | Action |
 | --- | --- |
-| Cmd+O, Cmd+Shift+F, or Ctrl+Space then F | Open the project picker. |
-| Cmd+K or Cmd+F | Open Change Session. |
+| Cmd+F | Open the project picker. |
+| Cmd+K | Open Change Session (Rex default). |
 | Cmd+Shift+K | Toggle between the last two sessions on the same Rex server. |
 | Cmd+/ | Open Find to search terminal output. |
 | Cmd+B | Show or hide the sidebar. |
