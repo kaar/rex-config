@@ -21,6 +21,7 @@ Choose **Reload Config** in Rex after installation or after you edit the configu
 
 - [Open Project](rex/projects.lua): Switch to a project session or start one in the selected directory.
 - [Toggle Recent Session](rex/sessions.lua): Switch between the last two sessions on the same Rex server.
+- [Move Pane to Session](rex/sessions.lua): Move the focused pane to its own tab in another session on the same Rex server.
 - [Open Pi in New Tab](rex/pi.lua): Start Pi in a new tab in the focused pane’s working directory.
 - [Open Scrollback in Neovim](rex/scrollback.lua): View the focused pane’s saved terminal output in read-only mode.
 - [Open URL from Scrollback](rex/urls.lua): Pick a web link from recent terminal output and open it in the default browser.
@@ -35,6 +36,7 @@ The configuration also supports [Neovim navigation](#neovim-navigation) through 
 | Cmd+F | Open the project picker. |
 | Cmd+K | Open Change Session (Rex default). |
 | Cmd+Shift+K | Toggle between the last two sessions on the same Rex server. |
+| Ctrl+Space, then @ | Pick a session to move the focused pane to. |
 | Cmd+/ | Open Find to search terminal output. |
 | Cmd+B | Show or hide the sidebar. |
 | Ctrl+Cmd+Enter | Start Pi in the focused pane’s working directory. Split right or down based on the pane’s size, then focus Pi. |

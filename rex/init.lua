@@ -20,8 +20,9 @@ rex.bind("cmd+b", "client.sidebar.toggle")
 rex.bind("ctrl+space>-", "pane.split", { direction = "down" })
 rex.bind("ctrl+space>shift+\\", "pane.split", { direction = "right" })
 
--- move pane to a new tab (!)
+-- move pane to a new tab (!) or another session (@)
 rex.bind("ctrl+space>shift+1", "pane.move_to_new_tab")
+rex.bind("ctrl+space>shift+2", "move_pane_to_session")
 
 rex.bind("ctrl+cmd+enter", "open_pi_split")
 
