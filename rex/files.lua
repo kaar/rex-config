@@ -75,26 +75,26 @@ local function originating_endpoint()
   error("Could not determine the originating Rex server's endpoint.", 0)
 end
 
-local function create_layer_after_picker(layer)
+local function create_split_after_picker(split)
   -- Rex restores focus to the original pane when the picker closes.
-  -- Delay layer creation so the new pane can keep focus.
+  -- Delay split creation so the new pane can keep focus.
   local endpoint = originating_endpoint()
   return rex.exec.start({
     "/bin/zsh", "-c",
     [[
       /bin/sleep 0.25 || exit $?
       cli="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
-      output=$("$cli" --autostart=false --server "$1" api call session.new_layer "$2" 2>&1) && exit 0
+      output=$("$cli" --autostart=false --server "$1" api call session.new_split "$2" 2>&1) && exit 0
       exit_code=$?
-      /usr/bin/logger -t rex-open-layer "session.new_layer failed (exit $exit_code): $output"
-      /usr/bin/osascript -e 'display notification "Could not open the floating pane. See Console for details." with title "Rex"'
+      /usr/bin/logger -t rex-open-split "session.new_split failed (exit $exit_code): $output"
+      /usr/bin/osascript -e 'display notification "Could not open the Neovim split. See Console for details." with title "Rex"'
       exit "$exit_code"
     ]],
-    "rex-open-layer", endpoint, assert(rex.json.encode(layer)),
+    "rex-open-split", endpoint, assert(rex.json.encode(split)),
   }, { detach = true, stdout = false, stderr = false })
 end
 
-local function open_file_in_layer(ctx, block_id, file)
+local function open_file_in_split(ctx, block_id, file)
   -- The login shell finds nvim on PATH. File data stays in arguments.
   local command = { "/bin/zsh", "-lc", [[exec nvim "$@"]], "rex-open-file" }
   if file.line then
@@ -103,13 +103,11 @@ local function open_file_in_layer(ctx, block_id, file)
   command[#command + 1] = "--"
   command[#command + 1] = file.path
 
-  local source = assert(rex.session.describe_block { block_id = block_id })
-  local window_id = assert(source.block.window_id, "The terminal pane must be in a tab.")
-
-  return create_layer_after_picker {
+  return create_split_after_picker {
     session_id = ctx.session_id,
-    window_id = window_id,
-    bounds = { 0.1, 0.1, 0.8, 0.8 },
+    anchor_id = block_id,
+    direction = "horizontal",
+    side = "after",
     focus = true,
     layout = rex.layout.block {
       label = file.path:match("([^/]+)$"),
@@ -144,14 +142,14 @@ local function run_open_file(ctx)
     error("The file no longer exists or is not a text file: " .. file.path, 0)
   end
 
-  local started, err = open_file_in_layer(ctx, block_id, file)
-  if not started then error("Could not start the floating Neovim pane: " .. err, 0) end
+  local started, err = open_file_in_split(ctx, block_id, file)
+  if not started then error("Could not start the Neovim split: " .. err, 0) end
 end
 
 rex.action {
   name = "open_file",
   title = "Open File from Scrollback…",
-  description = "Search for file references in the focused terminal pane and open one in Neovim.",
+  description = "Search for file references in the focused terminal pane and open one in a Neovim split.",
   args = {},
   run = run_open_file,
 }
