@@ -112,7 +112,9 @@ local function open_file_in_split(ctx, block_id, file)
     layout = rex.layout.block {
       label = file.path:match("([^/]+)$"),
       flavor = "com.superlogical.terminal.shell",
-      options = { shell = "none", command = command },
+      -- zsh -l loads the profile. Skip Rex's macOS login wrapper so
+      -- rex-navigator sees nvim as the foreground process.
+      options = { shell = "none", login = false, command = command },
     },
   }
 end
